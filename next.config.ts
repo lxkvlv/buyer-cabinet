@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // standalone-сборка для Docker-образа; Vercel её игнорирует
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
