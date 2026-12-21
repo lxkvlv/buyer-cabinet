@@ -1,26 +1,184 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Цвет несёт смысл, а не украшает:
+ *   petrol — готово, подобрано, основное действие;
+ *   ochre  — в работе прямо сейчас (цвет труб наружной канализации);
+ *   контур и осевая линия — ещё не началось.
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-paper: #eff3f4;
+  --color-ink: #10262e;
+  --color-muted: #4c626a;
+  --color-line: #cfd9dc;
+  --color-petrol: #0c5a70;
+  --color-petrol-dark: #083f4f;
+  --color-ochre: #a5541a;
+  --color-ochre-soft: #fbf1e7;
+
+  --font-sans: "Golos Text Variable", system-ui, sans-serif;
+  --font-head: "Sofia Sans Semi Condensed Variable", "Golos Text Variable", system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-head);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ochre);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Косая штриховка, как на чертежах: здесь пока пусто, и это не ошибка. */
+@utility hatch {
+  background-color: var(--color-ochre-soft);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 7px,
+    rgb(165 84 26 / 0.09) 7px 8px
+  );
+}
+
+@layer components {
+  /* Труба этапов: на телефоне идёт вниз, на широком экране слева направо. */
+  .pipe-step {
+    position: relative;
+    padding: 0 0 1.5rem 2.5rem;
+  }
+
+  .pipe-step:last-child {
+    padding-bottom: 0;
+  }
+
+  .pipe {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 16px;
+    border: 2px solid var(--pipe);
+    background: var(--color-white);
+  }
+
+  /* Муфта на стыке отрезков. */
+  .pipe::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: -6px;
+    width: 24px;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--pipe);
+  }
+
+  .pipe-fill {
+    position: absolute;
+    inset: 0;
+    height: calc(var(--progress) * 100%);
+    background: var(--pipe);
+  }
+
+  .pipe-step[data-state="done"] {
+    --pipe: var(--color-petrol);
+  }
+
+  .pipe-step[data-state="current"] {
+    --pipe: var(--color-ochre);
+  }
+
+  .pipe-step[data-state="upcoming"] {
+    --pipe: #9fb0b6;
+  }
+
+  /* Осевая линия в незаполненном отрезке. */
+  .pipe-step[data-state="upcoming"] .pipe-fill {
+    inset: 14px auto 0 5px;
+    width: 2px;
+    height: auto;
+    background: repeating-linear-gradient(var(--pipe) 0 8px, transparent 8px 12px);
+  }
+
+  @media (width >= 80rem) {
+    .pipe-step,
+    .pipe-step:last-child {
+      padding: 2.75rem 1rem 0 0;
+    }
+
+    .pipe {
+      top: 4px;
+      right: 0;
+      bottom: auto;
+      width: auto;
+      height: 20px;
+    }
+
+    .pipe::before {
+      top: -6px;
+      left: -2px;
+      width: 12px;
+      height: 28px;
+    }
+
+    .pipe-fill {
+      width: calc(var(--progress) * 100%);
+      height: auto;
+    }
+
+    .pipe-step[data-state="upcoming"] .pipe-fill {
+      inset: 7px 4px auto 16px;
+      width: auto;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, var(--pipe) 0 10px, transparent 10px 15px);
+    }
+  }
+
+  /* Отвод, который ведёт от строки заявки к предложенному товару. */
+  .link-pipe {
+    position: absolute;
+    top: -0.5rem;
+    left: 0.25rem;
+    width: 1rem;
+    height: 1.35rem;
+    border: solid var(--color-petrol);
+    border-width: 0 0 4px 4px;
+    border-bottom-left-radius: 8px;
+  }
+
+  .link-pipe[data-open="true"] {
+    border-color: var(--color-ochre);
+    border-style: dashed;
+    border-width: 0 0 2px 2px;
+  }
+
+  @media (width >= 80rem) {
+    .link-pipe {
+      top: 1.45rem;
+      left: 0;
+      width: 1.75rem;
+      height: 0;
+      border-width: 4px 0 0;
+      border-radius: 0;
+    }
+
+    .link-pipe[data-open="true"] {
+      border-width: 2px 0 0;
+    }
+  }
 }
